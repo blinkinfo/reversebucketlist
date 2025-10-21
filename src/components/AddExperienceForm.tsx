@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import type { ExperienceFormData } from '../types';
 import { imageToBase64, compressImage } from '../utils/storage';
 import './AddExperienceForm.css';
@@ -8,7 +8,7 @@ interface AddExperienceFormProps {
   onCancel: () => void;
 }
 
-const AddExperienceForm: React.FC<AddExperienceFormProps> = ({ onAdd, onCancel }) => {
+const AddExperienceForm = ({ onAdd, onCancel }: AddExperienceFormProps) => {
   const [formData, setFormData] = useState<ExperienceFormData>({
     title: '',
     description: '',

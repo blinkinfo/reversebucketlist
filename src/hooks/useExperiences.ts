@@ -8,9 +8,15 @@ export const useExperiences = () => {
 
   // Load experiences on mount
   useEffect(() => {
-    const loaded = loadExperiences();
-    setExperiences(loaded);
-    setIsLoading(false);
+    try {
+      const loaded = loadExperiences();
+      setExperiences(loaded);
+    } catch (error) {
+      console.error('Failed to load experiences:', error);
+      setExperiences([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   // Save experiences whenever they change

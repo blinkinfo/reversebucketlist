@@ -9,7 +9,7 @@ interface ExperienceCardProps {
   onEdit: (id: string, data: Partial<Experience>) => void;
 }
 
-const ExperienceCard: React.FC<ExperienceCardProps> = ({ experience, onDelete }) => {
+const ExperienceCard = ({ experience, onDelete }: ExperienceCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
