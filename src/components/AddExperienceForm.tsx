@@ -1,14 +1,27 @@
 import React, { useState, useRef } from 'react';
 import type { ExperienceFormData } from '../types';
 import { imageToBase64, compressImage } from '../utils/storage';
-import './AddExperienceForm.css';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Upload, X } from 'lucide-react';
 
 interface AddExperienceFormProps {
   onAdd: (data: ExperienceFormData) => void;
   onCancel: () => void;
+  open: boolean;
 }
 
-const AddExperienceForm = ({ onAdd, onCancel }: AddExperienceFormProps) => {
+const AddExperienceForm = ({ onAdd, onCancel, open }: AddExperienceFormProps) => {
   const [formData, setFormData] = useState<ExperienceFormData>({
     title: '',
     description: '',
@@ -80,173 +93,189 @@ const AddExperienceForm = ({ onAdd, onCancel }: AddExperienceFormProps) => {
     }
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 300)); // Smooth transition
+    await new Promise((resolve) => setTimeout(resolve, 300));
     onAdd(formData);
     setIsSubmitting(false);
+
+    // Reset form
+    setFormData({
+      title: '',
+      description: '',
+      date: new Date().toISOString().split('T')[0],
+      feeling: '',
+      photo: undefined,
+      tags: [],
+    });
+    setPhotoPreview('');
+    setTagInput('');
   };
 
   return (
-    <div className="form-overlay" onClick={onCancel}>
-      <div className="form-container" onClick={(e) => e.stopPropagation()}>
-        <div className="form-header">
-          <h2 className="form-title">Add a Cherished Memory</h2>
-          <button
-            type="button"
-            className="close-btn"
-            onClick={onCancel}
-            aria-label="Close form"
-          >
-            ×
-          </button>
-        </div>
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-2xl">Add a Cherished Memory</DialogTitle>
+        </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="experience-form">
-          <div className="form-group">
-            <label htmlFor="title" className="form-label">
-              What did you experience? *
-            </label>
-            <input
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="title" className="text-sm font-medium">
+              What did you experience? <span className="text-destructive">*</span>
+            </Label>
+            <Input
               type="text"
               id="title"
               name="title"
               value={formData.title}
               onChange={handleChange}
-              className="form-input"
               placeholder="e.g., First time skydiving"
               required
               autoFocus
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="date" className="form-label">
-              When did it happen? *
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="date" className="text-sm font-medium">
+              When did it happen? <span className="text-destructive">*</span>
+            </Label>
+            <Input
               type="date"
               id="date"
               name="date"
               value={formData.date}
               onChange={handleChange}
-              className="form-input"
               required
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="description" className="form-label">
+          <div className="space-y-2">
+            <Label htmlFor="description" className="text-sm font-medium">
               Tell us about it
-            </label>
-            <textarea
+            </Label>
+            <Textarea
               id="description"
               name="description"
               value={formData.description}
               onChange={handleChange}
-              className="form-textarea"
               placeholder="Describe what made this experience special..."
               rows={4}
+              className="resize-none"
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="feeling" className="form-label">
-              How did it make you feel? *
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="feeling" className="text-sm font-medium">
+              How did it make you feel? <span className="text-destructive">*</span>
+            </Label>
+            <Input
               type="text"
               id="feeling"
               name="feeling"
               value={formData.feeling}
               onChange={handleChange}
-              className="form-input"
               placeholder="e.g., Exhilarated and free"
               required
             />
           </div>
 
-          <div className="form-group">
-            <label className="form-label">Photo (optional)</label>
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Photo (optional)</Label>
             {photoPreview ? (
-              <div className="photo-preview">
-                <img src={photoPreview} alt="Preview" className="preview-image" />
-                <button
+              <div className="relative rounded-lg overflow-hidden border">
+                <img
+                  src={photoPreview}
+                  alt="Preview"
+                  className="w-full h-48 object-cover"
+                />
+                <Button
                   type="button"
-                  className="remove-photo-btn"
+                  variant="destructive"
+                  size="sm"
+                  className="absolute top-2 right-2"
                   onClick={handleRemovePhoto}
                 >
-                  Remove Photo
-                </button>
+                  <X className="h-4 w-4 mr-1" />
+                  Remove
+                </Button>
               </div>
             ) : (
-              <div className="photo-upload">
+              <div className="border-2 border-dashed rounded-lg p-8 text-center hover:border-primary transition-colors">
                 <input
                   ref={fileInputRef}
                   type="file"
                   id="photo"
                   accept="image/*"
                   onChange={handlePhotoChange}
-                  className="file-input"
+                  className="hidden"
                 />
-                <label htmlFor="photo" className="file-label">
-                  <span className="upload-icon">📸</span>
-                  <span>Choose a photo</span>
+                <label
+                  htmlFor="photo"
+                  className="cursor-pointer flex flex-col items-center gap-2"
+                >
+                  <div className="rounded-full bg-primary/10 p-4">
+                    <Upload className="h-6 w-6 text-primary" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium">Choose a photo</p>
+                    <p className="text-xs text-muted-foreground">
+                      Click to upload an image
+                    </p>
+                  </div>
                 </label>
               </div>
             )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="tags" className="form-label">
+          <div className="space-y-2">
+            <Label htmlFor="tags" className="text-sm font-medium">
               Tags (optional)
-            </label>
-            <input
+            </Label>
+            <Input
               type="text"
               id="tags"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleAddTag}
-              className="form-input"
               placeholder="Press Enter to add tags (e.g., travel, adventure)"
             />
             {formData.tags && formData.tags.length > 0 && (
-              <div className="tag-list">
+              <div className="flex flex-wrap gap-2 pt-2">
                 {formData.tags.map((tag) => (
-                  <span key={tag} className="tag-item">
+                  <Badge key={tag} variant="secondary" className="pl-2.5 pr-1.5 py-1">
                     {tag}
                     <button
                       type="button"
                       onClick={() => handleRemoveTag(tag)}
-                      className="tag-remove"
+                      className="ml-1.5 rounded-full hover:bg-secondary-foreground/20 p-0.5"
                       aria-label={`Remove ${tag} tag`}
                     >
-                      ×
+                      <X className="h-3 w-3" />
                     </button>
-                  </span>
+                  </Badge>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="form-actions">
-            <button
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
               type="button"
+              variant="outline"
               onClick={onCancel}
-              className="btn btn-secondary"
               disabled={isSubmitting}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="btn btn-primary"
               disabled={isSubmitting || !formData.title.trim() || !formData.feeling.trim()}
             >
               {isSubmitting ? 'Saving...' : 'Save Memory'}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 
